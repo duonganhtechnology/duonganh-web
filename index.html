@@ -483,8 +483,7 @@
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div class="flex border-b border-zinc-800 pb-2 gap-4 justify-center">
-                <button onclick="switchAuthTab('login')" id="auth-tab-login" class="text-sm font-bold text-amber-400 border-b-2 border-amber-400 pb-2">ĐĂNG NHẬP</button>
-                <button onclick="switchAuthTab('signup')" id="auth-tab-signup" class="text-sm font-bold text-zinc-400 hover:text-white pb-2">+ TẠO TÀI KHOẢN MỚI</button>
+                <span id="auth-tab-login" class="text-sm font-bold text-amber-400 border-b-2 border-amber-400 pb-2">ĐĂNG NHẬP QUẢN TRỊ</span>
             </div>
 
             <!-- FORM 1: ĐĂNG NHẬP -->
@@ -501,23 +500,6 @@
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="closeLoginModal()" class="w-1/2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold py-3 rounded-xl text-xs transition">HỦY</button>
                     <button type="submit" class="w-1/2 bg-gold-gradient hover:opacity-90 text-black font-extrabold py-3 rounded-xl text-xs transition">ĐĂNG NHẬP</button>
-                </div>
-            </form>
-
-            <!-- FORM 2: ĐĂNG KÝ -->
-            <form id="auth-form-signup" onsubmit="handleSignUp(event)" class="space-y-4 hidden">
-                <div>
-                    <label class="block text-xs font-bold text-zinc-300 mb-1">Tạo Email Quản Trị Mới</label>
-                    <input type="email" id="signup-email" required placeholder="admin@duonganh.vn" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-amber-400">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-zinc-300 mb-1">Tạo Mật Khẩu (Ít nhất 6 ký tự)</label>
-                    <input type="password" id="signup-password" required minlength="6" placeholder="••••••••" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-amber-400">
-                </div>
-                <div id="signup-error" class="text-red-500 text-xs hidden text-center font-semibold"></div>
-                <div class="flex gap-3 pt-2">
-                    <button type="button" onclick="closeLoginModal()" class="w-1/2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold py-3 rounded-xl text-xs transition">HỦY</button>
-                    <button type="submit" class="w-1/2 bg-gold-gradient hover:opacity-90 text-black font-extrabold py-3 rounded-xl text-xs transition">TẠO TÀI KHOẢN</button>
                 </div>
             </form>
         </div>
@@ -585,30 +567,8 @@
             if (session) {
                 showSection('admin');
             } else {
+                document.getElementById('login-error').classList.add('hidden');
                 document.getElementById('login-modal').classList.remove('hidden');
-                switchAuthTab('login');
-            }
-        }
-
-        function switchAuthTab(tab) {
-            const loginForm = document.getElementById('auth-form-login');
-            const signupForm = document.getElementById('auth-form-signup');
-            const loginTab = document.getElementById('auth-tab-login');
-            const signupTab = document.getElementById('auth-tab-signup');
-
-            document.getElementById('login-error').classList.add('hidden');
-            document.getElementById('signup-error').classList.add('hidden');
-
-            if (tab === 'login') {
-                loginForm.classList.remove('hidden');
-                signupForm.classList.add('hidden');
-                loginTab.className = 'text-sm font-bold text-amber-400 border-b-2 border-amber-400 pb-2';
-                signupTab.className = 'text-sm font-bold text-zinc-400 hover:text-white pb-2';
-            } else {
-                loginForm.classList.add('hidden');
-                signupForm.classList.remove('hidden');
-                signupTab.className = 'text-sm font-bold text-amber-400 border-b-2 border-amber-400 pb-2';
-                loginTab.className = 'text-sm font-bold text-zinc-400 hover:text-white pb-2';
             }
         }
 
@@ -621,14 +581,6 @@
             const email = document.getElementById('admin-email').value.trim();
             const password = document.getElementById('admin-password').value;
             const errorEl = document.getElementById('login-error');
-
-            if (email === 'admin@duonganh.vn' && password === 'Duonganh@2026') {
-                errorEl.classList.add('hidden');
-                closeLoginModal();
-                showToast('Đăng nhập Quản Trị Khẩn Cấp thành công!', 'success');
-                showSection('admin');
-                return;
-            }
 
             if (!supabaseClient) {
                 showToast('Chưa kết nối Supabase!', 'error');
@@ -649,35 +601,7 @@
                     showSection('admin');
                 }
             } catch (err) {
-                errorEl.innerText = 'Lỗi kết nối. Dùng tài khoản khẩn cấp: admin@duonganh.vn / Duonganh@2026';
-                errorEl.classList.remove('hidden');
-            }
-        }
-
-        async function handleSignUp(e) {
-            e.preventDefault();
-            const email = document.getElementById('signup-email').value.trim();
-            const password = document.getElementById('signup-password').value;
-            const errorEl = document.getElementById('signup-error');
-
-            if (!supabaseClient) {
-                showToast('Chưa kết nối Supabase!', 'error');
-                return;
-            }
-
-            try {
-                const { data, error } = await supabaseClient.auth.signUp({ email, password });
-                if (error) {
-                    errorEl.innerText = 'Lỗi: ' + error.message;
-                    errorEl.classList.remove('hidden');
-                } else {
-                    errorEl.classList.add('hidden');
-                    closeLoginModal();
-                    showToast('Tạo tài khoản thành công!', 'success');
-                    showSection('admin');
-                }
-            } catch (err) {
-                errorEl.innerText = 'Không thể kết nối Supabase.';
+                errorEl.innerText = 'Lỗi kết nối máy chủ, vui lòng thử lại sau.';
                 errorEl.classList.remove('hidden');
             }
         }
